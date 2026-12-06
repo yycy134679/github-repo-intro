@@ -1,6 +1,7 @@
 ---
 name: github-repo-intro
 description: "用普通人听得懂的话把 GitHub 开源项目讲透：结论经仓库数据与源码核实，输出定位、工作原理、上手门槛、靠谱程度、同类对比与选型建议的标准化介绍。用户给出仓库链接并要求介绍、解读、评估是否值得用时使用；不用于给自己的项目写 README（create-readme）或审查代码改动。"
+license: MIT
 metadata:
   version: "0.2.0"
 ---

@@ -111,3 +111,7 @@ python3 scripts/repo_facts.py jqlang/jq --pretty
 ```
 
 效果评估用例见 [`evals/evals.json`](./evals/evals.json)。
+
+## 许可证
+
+[MIT](./LICENSE)
