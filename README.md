@@ -112,6 +112,10 @@ python3 scripts/repo_facts.py jqlang/jq --pretty
 
 效果评估用例见 [`evals/evals.json`](./evals/evals.json)。
 
+## 致谢
+
+感谢 [LINUX DO](https://linux.do) 社区的交流与反馈。
+
 ## 许可证
 
 [MIT](./LICENSE)
