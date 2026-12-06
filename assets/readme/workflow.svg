@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="330" viewBox="0 0 1200 330" role="img" aria-labelledby="title desc">
+  <title id="title">github-repo-intro 的五步流程</title>
+  <desc id="desc">采集仓库数据、提取项目说法、读源码核实、找同类对比、写成白话报告。README 只被当作待核实的说法，结论来自数据和源码。</desc>
+  <defs><style>.sans{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB",sans-serif}</style></defs>
+  <rect width="1200" height="330" rx="24" fill="#F6F3EC"/>
+  <text x="64" y="70" class="sans" font-size="28" font-weight="800" fill="#1B1F23">README 只是“项目自称”，结论要靠数据和源码</text>
+  <g class="sans" transform="translate(64 108)">
+    <g>
+      <rect width="196" height="150" rx="16" fill="#FFFFFF" stroke="#D8D2C4" stroke-width="2"/>
+      <text x="22" y="46" font-size="22" font-weight="800" fill="#2D5B8A">1 采集数据</text>
+      <text x="22" y="86" font-size="20" fill="#3C4148">星标、版本、</text>
+      <text x="22" y="116" font-size="20" fill="#3C4148">活跃度、许可证</text>
+    </g>
+    <g transform="translate(218 0)">
+      <rect width="196" height="150" rx="16" fill="#FFFFFF" stroke="#B9B3A6" stroke-width="2" stroke-dasharray="6 5"/>
+      <text x="22" y="46" font-size="22" font-weight="800" fill="#6F737A">2 列出说法</text>
+      <text x="22" y="86" font-size="20" fill="#3C4148">README 里的</text>
+      <text x="22" y="116" font-size="20" fill="#3C4148">卖点和数字</text>
+    </g>
+    <g transform="translate(436 0)">
+      <rect width="196" height="150" rx="16" fill="#DDEFE4" stroke="#1F7A4D" stroke-width="2"/>
+      <text x="22" y="46" font-size="22" font-weight="800" fill="#1F7A4D">3 读源码核实</text>
+      <text x="22" y="86" font-size="20" fill="#1B1F23">已核实 / 部分</text>
+      <text x="22" y="116" font-size="20" fill="#1B1F23">核实 / 未核实</text>
+    </g>
+    <g transform="translate(654 0)">
+      <rect width="196" height="150" rx="16" fill="#FFFFFF" stroke="#D8D2C4" stroke-width="2"/>
+      <text x="22" y="46" font-size="22" font-weight="800" fill="#1B1F23">4 找同类</text>
+      <text x="22" y="86" font-size="20" fill="#3C4148">按你关心的</text>
+      <text x="22" y="116" font-size="20" fill="#3C4148">维度对比</text>
+    </g>
+    <g transform="translate(872 0)">
+      <rect width="200" height="150" rx="16" fill="#1B1F23"/>
+      <text x="22" y="46" font-size="22" font-weight="800" fill="#F6F3EC">5 白话报告</text>
+      <text x="22" y="86" font-size="20" fill="#D9D4C8">术语翻成人话，</text>
+      <text x="22" y="116" font-size="20" fill="#D9D4C8">依据收进附录</text>
+    </g>
+    <g fill="#9A958A">
+      <path d="M214 75 l-14 -8 v16z"/><path d="M432 75 l-14 -8 v16z"/><path d="M650 75 l-14 -8 v16z"/><path d="M868 75 l-14 -8 v16z"/>
+    </g>
+  </g>
+  <text x="64" y="300" class="sans" font-size="18" fill="#7A7F87">只读：不安装依赖、不运行仓库代码；克隆放临时目录，交付后删除</text>
+</svg>
