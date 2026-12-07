@@ -7,10 +7,14 @@
 
 用法：
     python3 repo_facts.py <GitHub 链接 | owner/repo> [--days 90] [--pretty]
+
+链接指向仓库子目录（/tree/<分支>/<路径> 或 /blob/.../SKILL.md）时，
+活跃度只统计该路径，并在 skill 一节输出该目录的技能信息。
 """
 from __future__ import annotations
 
 import argparse
+import base64
 import datetime as dt
 import json
 import os
@@ -32,14 +36,41 @@ MANIFESTS = {
 }
 
 
-def parse_repo(text: str) -> str:
+def parse_repo(text: str) -> tuple[str, str]:
+    """返回 (owner/repo, 仓库内子路径)；子路径为空表示整个仓库。分支名按单段处理。"""
     text = text.strip()
-    m = re.search(r"github\.com[/:]([\w.-]+)/([\w.-]+?)(?:\.git)?(?:[/#?].*)?$", text)
+    m = re.search(r"github\.com[/:]([\w.-]+)/([\w.-]+?)(?:\.git)?(?:/(?:tree|blob)/[^/?#]+/([^?#]*))?(?:[/#?].*)?$", text)
     if m:
-        return f"{m.group(1)}/{m.group(2)}"
+        sub = urllib.parse.unquote((m.group(3) or "").strip("/"))
+        if sub.rsplit("/", 1)[-1] == "SKILL.md":
+            sub = sub.rsplit("/", 1)[0] if "/" in sub else ""
+        return f"{m.group(1)}/{m.group(2)}", sub
     if re.fullmatch(r"[\w.-]+/[\w.-]+", text):
-        return text
+        return text, ""
     raise SystemExit(f"无法识别仓库：{text}（需要 GitHub 链接或 owner/repo）")
+
+
+def parse_frontmatter(text: str) -> dict:
+    """只取 SKILL.md frontmatter 里的 name 和 description（单行或 YAML 折叠写法）。"""
+    m = re.match(r"---\s*\n(.*?)\n---", text, re.S)
+    if not m:
+        return {}
+    out: dict = {}
+    lines = m.group(1).splitlines()
+    for i, line in enumerate(lines):
+        km = re.match(r"(name|description):\s*(.*)$", line)
+        if not km:
+            continue
+        val = km.group(2).strip()
+        if val in ("|", ">", "|-", ">-", ""):
+            parts = []
+            for nxt in lines[i + 1:]:
+                if nxt and not nxt[0].isspace():
+                    break
+                parts.append(nxt.strip())
+            val = " ".join(p for p in parts if p)
+        out[km.group(1)] = val.strip("\"'")
+    return out
 
 
 def get_token() -> str | None:
@@ -82,9 +113,9 @@ def last_page(headers: dict) -> int | None:
     return int(m.group(1)) if m else None
 
 
-def collect(repo: str, days: int) -> dict:
+def collect(repo: str, days: int, subpath: str = "") -> dict:
     c = Client(get_token())
-    facts: dict = {"repo": repo, "collected_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+    facts: dict = {"repo": repo, "path": subpath or None, "collected_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
                    "authenticated": bool(c.token), "errors": {}}
 
     def section(name, fn):
@@ -142,12 +173,13 @@ def collect(repo: str, days: int) -> dict:
 
     def activity():
         since = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=days)).isoformat(timespec="seconds")
-        data, h = c.get(f"/repos/{repo}/commits", {"since": since, "per_page": 100})
+        scope = {"path": subpath} if subpath else {}
+        data, h = c.get(f"/repos/{repo}/commits", {"since": since, "per_page": 100, **scope})
         pages = last_page(h)
         count = len(data) if pages is None else (pages - 1) * 100 + 1
-        latest, _ = c.get(f"/repos/{repo}/commits", {"per_page": 1})
+        latest, _ = c.get(f"/repos/{repo}/commits", {"per_page": 1, **scope})
         last = latest[0]["commit"]["committer"]["date"] if latest else None
-        return {"window_days": days, "commits_in_window": count,
+        return {"window_days": days, "scope": subpath or "整个仓库", "commits_in_window": count,
                 "commits_is_lower_bound": pages is not None, "last_commit_at": last}
 
     def contributors():
@@ -157,6 +189,7 @@ def collect(repo: str, days: int) -> dict:
     def tree():
         data, _ = c.get(f"/repos/{repo}/git/trees/{branch}", {"recursive": "1"})
         items = data.get("tree", [])
+        tree_items.extend(items)
         top, dirs = [], {}
         for it in items:
             p = it["path"]
@@ -183,10 +216,47 @@ def collect(repo: str, days: int) -> dict:
         data, _ = c.get(f"/repos/{repo}/readme")
         return {"path": data.get("path"), "size_bytes": data.get("size")}
 
+    def skill():
+        # 仓库里所有含 SKILL.md 的目录；目标技能 = 子路径所在目录，或仓库里唯一的技能
+        paths = sorted(it["path"].rsplit("/", 1)[0] if "/" in it["path"] else ""
+                       for it in tree_items if it["type"] == "blob"
+                       and it["path"].rsplit("/", 1)[-1] == "SKILL.md")
+        target = subpath if subpath in paths else (paths[0] if len(paths) == 1 and not subpath else None)
+        out: dict = {"skills_in_repo": len(paths), "skill_dirs": [p or "." for p in paths[:60]],
+                     "target": None}
+        if target is None:
+            if subpath:
+                out["note"] = f"{subpath} 下没有 SKILL.md"
+            return out
+        prefix = f"{target}/" if target else ""
+        files = [it for it in tree_items if it["type"] == "blob" and it["path"].startswith(prefix)]
+        if target == "" and len(paths) == 1:
+            files = [it for it in files if "/" not in it["path"] or it["path"].split("/", 1)[0]
+                     in {"scripts", "references", "assets", "evals", "tests", "templates", "bin"}]
+        rel = [it["path"][len(prefix):] for it in files]
+        raw, _ = c.get(f"/repos/{repo}/contents/{prefix}SKILL.md", {"ref": branch})
+        text = base64.b64decode((raw or {}).get("content", "")).decode("utf-8", "replace")
+        code_ext = (".py", ".sh", ".bash", ".js", ".mjs", ".cjs", ".ts", ".rb", ".go", ".ps1", ".bat")
+        latest, _ = c.get(f"/repos/{repo}/commits", {"per_page": 1, **({"path": target} if target else {})})
+        out["target"] = {
+            "dir": target or ".",
+            "last_commit_at": latest[0]["commit"]["committer"]["date"] if latest else None,
+            "frontmatter": parse_frontmatter(text),
+            "skill_md_lines": text.count("\n") + 1,
+            "file_count": len(rel),
+            "total_bytes": sum(it.get("size") or 0 for it in files),
+            "code_files": sorted(p for p in rel if p.endswith(code_ext))[:40],
+            "other_files": sorted(p for p in rel if not p.endswith(code_ext) and p != "SKILL.md")[:40],
+        }
+        return out
+
+    tree_items: list = []
     for name, fn in [("languages", languages), ("releases", releases), ("activity", activity),
                      ("contributors", contributors), ("tree", tree), ("hot_issues", hot_issues),
                      ("readme", readme)]:
         section(name, fn)
+    if tree_items:
+        section("skill", skill)
     return facts
 
 
@@ -196,9 +266,9 @@ def main() -> int:
     ap.add_argument("--days", type=int, default=90, help="统计提交活跃度的天数窗口，默认 90")
     ap.add_argument("--pretty", action="store_true", help="缩进输出")
     args = ap.parse_args()
-    repo = parse_repo(args.repo)
+    repo, subpath = parse_repo(args.repo)
     try:
-        facts = collect(repo, args.days)
+        facts = collect(repo, args.days, subpath)
     except urllib.error.HTTPError as e:
         hint = "仓库不存在或无权访问" if e.code == 404 else "可能触发了匿名限流，配置 GITHUB_TOKEN 或登录 gh 后重试" if e.code in (403, 429) else ""
         print(json.dumps({"repo": repo, "fatal": f"HTTP {e.code}", "hint": hint}, ensure_ascii=False))

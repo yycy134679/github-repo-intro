@@ -1,9 +1,9 @@
 ---
 name: github-repo-intro
-description: "用普通人听得懂的话把 GitHub 开源项目讲透：结论经仓库数据与源码核实，输出定位、工作原理、上手门槛、靠谱程度、同类对比与选型建议的标准化介绍。用户给出仓库链接并要求介绍、解读、评估是否值得用时使用；不用于给自己的项目写 README（create-readme）或审查代码改动。"
+description: "用普通人听得懂的话介绍 GitHub 开源项目或 Agent Skill：结论经仓库数据与源码核实，讲清定位、原理、上手门槛、靠谱程度、安全风险与同类对比。用户给出仓库或技能链接，要求介绍、解读或评估值不值得用、值不值得装时使用；不用于给自己的项目写 README、审查代码改动，或创建、修改技能。"
 license: MIT
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 
 # github-repo-intro
@@ -18,6 +18,8 @@ metadata:
 4. 和同类比怎么选，对用户的场景值不值得用。
 
 README 只当作“项目宣称”的来源，不当作结论。
+
+介绍对象也可以是技能（Agent Skill）：一组写给 AI 的说明文件，装上后改变 AI 的做法。技能有自己的一组问题，见工作流第 1 步的分支。
 
 ## 读者与写法
 
@@ -52,6 +54,10 @@ README 只当作“项目宣称”的来源，不当作结论。
 ```text
 <python> <skill-dir>/scripts/repo_facts.py <仓库链接或 owner/repo> --pretty
 ```
+
+链接指向仓库子目录（如 `/tree/main/skills/pdf`）时原样传入，脚本会把活跃度限定在该目录。
+
+**判断介绍对象**：输出里 `skill.target` 不为空，或 `skill.skills_in_repo` ≥ 2 且用户问的是技能，就按技能介绍：读 [技能介绍](references/skill-intro.md)，用其中的流程和模板代替下面第 2–4 步和第 6 步的模板，第 5 步照做。仓库主体是软件、只是附带了技能时，仍按项目介绍。
 
 读数时注意：`commits_is_lower_bound: true` 表示提交数是下限，写成“≥N”；`releases.source` 为 `tags` 时项目不用 GitHub Releases，版本取 tag，只有第一个 tag 带日期。
 
@@ -110,7 +116,7 @@ git clone --depth 1 --single-branch <仓库地址> <临时目录>/<repo>
 
 ## 输出
 
-默认直接在回复中给出报告。用户要求保存时，写成 Markdown 文件，放在用户指定位置；未指定时放在当前工作目录，文件名用 `<repo>-项目介绍.md`。临时克隆目录在交付后删除。
+默认直接在回复中给出报告。用户要求保存时，写成 Markdown 文件，放在用户指定位置；未指定时放在当前工作目录，文件名用 `<repo>-项目介绍.md`，技能用 `<技能名>-技能介绍.md`。临时克隆目录在交付后删除。
 
 标准或选型报告交付后，在末尾列出最多三条可选的下一步，例如：
 
@@ -122,3 +128,4 @@ git clone --depth 1 --single-branch <仓库地址> <临时目录>/<repo>
 
 - `scripts/repo_facts.py`：第 1 步采集事实，输出 JSON。
 - [references/report-template.md](references/report-template.md)：第 6 步写报告前读取，含三种模式的结构。
+- [references/skill-intro.md](references/skill-intro.md)：介绍对象是技能时在第 1 步后读取，含技能专用的流程、模板和合集速览。
