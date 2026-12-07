@@ -33,7 +33,7 @@
       <rect width="200" height="150" rx="16" fill="#1B1F23"/>
       <text x="22" y="46" font-size="22" font-weight="800" fill="#F6F3EC">5 白话报告</text>
       <text x="22" y="86" font-size="20" fill="#D9D4C8">术语翻成人话，</text>
-      <text x="22" y="116" font-size="20" fill="#D9D4C8">依据收进附录</text>
+      <text x="22" y="116" font-size="20" fill="#D9D4C8">数字讲清含义</text>
     </g>
     <g fill="#9A958A">
       <path d="M214 75 l-14 -8 v16z"/><path d="M432 75 l-14 -8 v16z"/><path d="M650 75 l-14 -8 v16z"/><path d="M868 75 l-14 -8 v16z"/>
